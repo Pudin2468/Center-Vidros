@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — {{ settings.company_name }}{% endblock %}
+{% block description %}{{ (product.description or product.title)[:160] }}{% endblock %}
+{% block head %}
+  <meta property="og:title" content="{{ product.title }}">
+  <meta property="og:description" content="{{ (product.description or settings.tagline)[:160] }}">
+  {% if product.cover %}<meta property="og:image" content="{{ url_for('static', filename='uploads/produtos/' ~ product.cover.filename, _external=True) }}">{% endif %}
+{% endblock %}
+{% block content %}
+<div class="container page-product">
+  <nav class="breadcrumb" aria-label="Navegação">
+    <a href="{{ url_for('public.catalog') }}">Catálogo</a>
+    <span aria-hidden="true">›</span>
+    <a href="{{ url_for('public.catalog', categoria=product.category.slug) }}">{{ product.category.full_name }}</a>
+  </nav>
+  {% include "partials/_product_detail.html" %}
+
+  {% if related %}
+  <section class="related">
+    <h2>Outros modelos em {{ (product.category.parent or product.category).name }}</h2>
+    <div class="grid">
+      {% for p in related %}{% set card = {'product': p, 'visible': True, 'search': ''} %}{% include "partials/_product_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

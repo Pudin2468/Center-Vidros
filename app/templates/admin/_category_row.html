@@ -1,0 +1,39 @@
+<li class="cat-item" id="cat-{{ cat.id }}" data-id="{{ cat.id }}">
+  <div class="cat-row">
+    <span class="drag-handle" title="Arrastar" aria-hidden="true">⋮⋮</span>
+    <form method="post" action="{{ url_for('admin.category_edit', cat_id=cat.id) }}" class="cat-edit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="name" value="{{ cat.name }}" required maxlength="120" aria-label="Nome da categoria">
+      <select name="parent_id" aria-label="Nível">
+        {% if not cat.children %}
+        <option value="">Principal</option>
+        {% for t in tops if t.id != cat.id %}<option value="{{ t.id }}" {% if cat.parent_id == t.id %}selected{% endif %}>Sub de: {{ t.name }}</option>{% endfor %}
+        {% else %}
+        <option value="">Principal</option>
+        {% endif %}
+      </select>
+      <button class="btn btn-ghost btn-sm" type="submit">Salvar</button>
+    </form>
+    <span class="cat-count" title="Produtos">{{ counts.get(cat.id, 0) }} prod.</span>
+    <div class="cat-tools">
+      <form method="post" action="{{ url_for('admin.category_move', cat_id=cat.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn" name="direction" value="up" type="submit" aria-label="Mover {{ cat.name }} para cima" {% if idx == 0 %}disabled{% endif %}>↑</button>
+        <button class="icon-btn" name="direction" value="down" type="submit" aria-label="Mover {{ cat.name }} para baixo" {% if idx == siblings_len - 1 %}disabled{% endif %}>↓</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.category_delete', cat_id=cat.id) }}" data-confirm="Excluir a categoria “{{ cat.name }}”?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn danger" type="submit" aria-label="Excluir {{ cat.name }}">✕</button>
+      </form>
+    </div>
+  </div>
+  {% if cat.children %}
+  <ul class="cat-list sub" data-sortable data-sort-url="{{ url_for('admin.category_reorder') }}">
+    {% set parent_children = cat.children %}
+    {% for child in parent_children %}
+      {% set cat = child %}{% set siblings_len = parent_children|length %}{% set idx = loop.index0 %}
+      {% include "admin/_category_row.html" %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+</li>

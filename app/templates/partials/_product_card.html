@@ -1,0 +1,23 @@
+{% set p = card.product %}
+<a class="card" href="{{ url_for('public.product_detail', slug=p.slug) }}"
+   data-card data-cat="{{ p.category_id }}" data-parent="{{ p.category.parent_id or p.category_id }}"
+   data-search="{{ card.search }}" {% if not card.visible %}hidden{% endif %}>
+  <div class="card-media">
+    {% if p.cover %}
+      <img src="{{ p.cover.thumb | product_img }}" alt="{{ p.title }}" loading="lazy" decoding="async" width="560" height="420">
+    {% else %}
+      <div class="card-placeholder" aria-hidden="true">Sem foto</div>
+    {% endif %}
+    {% if p.is_featured %}<span class="badge badge-featured">Destaque</span>{% endif %}
+    {% if p.images|length > 1 %}<span class="badge badge-count" title="{{ p.images|length }} fotos">{{ p.images|length }} fotos</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <span class="card-cat">{{ p.category.full_name }}</span>
+    <h3 class="card-title">{{ p.title }}</h3>
+    {% if p.spec_tags %}
+    <ul class="tags">
+      {% for t in p.spec_tags %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</a>

@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block heading %}<h1>Configurações</h1>{% endblock %}
+{% block content %}
+{% set s = form or settings %}
+<form method="post" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="panel">
+    <h2>Empresa</h2>
+    <label class="field"><span>Nome da empresa *</span>
+      <input name="company_name" required maxlength="120" value="{{ s.company_name }}"></label>
+    <label class="field"><span>Slogan</span>
+      <input name="tagline" maxlength="200" value="{{ s.tagline }}" placeholder="Ex.: Vidros temperados sob medida"></label>
+    <label class="field"><span>Endereço / cidade</span>
+      <input name="address" maxlength="255" value="{{ s.address }}" placeholder="Rua, número — Cidade/UF"></label>
+    <label class="field"><span>Instagram</span>
+      <input name="instagram" maxlength="60" value="{{ s.instagram }}" placeholder="@suavidracaria"></label>
+
+    <div class="field"><span>Logo</span>
+      <div class="logo-row">
+        {% if logo_url %}<img class="logo-preview" src="{{ logo_url }}" alt="Logo atual">{% else %}<span class="brand-mark lg">{{ settings.company_name[:1] }}</span>{% endif %}
+        <div>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+          {% if logo_url %}<label class="check"><input type="checkbox" name="remove_logo" value="1"> Remover logo</label>{% endif %}
+          <small class="hint">PNG com fundo transparente fica melhor. Máx. 600 px (redimensionado automaticamente).</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>WhatsApp</h2>
+    <label class="field"><span>Número do WhatsApp</span>
+      <input name="whatsapp" type="tel" inputmode="tel" maxlength="30" value="{{ s.whatsapp }}" placeholder="(11) 98765-4321">
+      <small class="hint">Com DDD. Para números de fora do Brasil, inclua o código do país (ex.: +351 912 345 678).</small></label>
+    <label class="field"><span>Saudação da mensagem de orçamento</span>
+      <textarea name="whatsapp_greeting" rows="2" maxlength="300">{{ s.whatsapp_greeting }}</textarea>
+      <small class="hint">Em seguida o sistema adiciona automaticamente produto, categoria, cor escolhida, medidas e link.</small></label>
+  </section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Salvar configurações</button></div>
+</form>
+
+<form method="post" action="{{ url_for('admin.change_password') }}" class="form" id="senha">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="panel">
+    <h2>Alterar senha</h2>
+    <label class="field"><span>Senha atual</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+    <div class="grid-2">
+      <label class="field"><span>Nova senha <small>(mín. 8 caracteres)</small></span><input type="password" name="new_password" required minlength="8" autocomplete="new-password"></label>
+      <label class="field"><span>Confirmar nova senha</span><input type="password" name="confirm_password" required minlength="8" autocomplete="new-password"></label>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" type="submit">Alterar senha</button></div>
+  </section>
+</form>
+{% endblock %}

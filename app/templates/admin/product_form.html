@@ -1,0 +1,103 @@
+{% extends "admin/base.html" %}
+{% macro val(name, default='') -%}{{ form.get(name, default) if form else default }}{%- endmacro %}
+{% block title %}{{ 'Novo produto' if is_new else 'Editar produto' }}{% endblock %}
+{% block heading %}
+  <a class="back" href="{{ url_for('admin.dashboard') }}" aria-label="Voltar">←</a>
+  <h1>{{ 'Novo produto' if is_new else 'Editar produto' }}</h1>
+{% endblock %}
+{% block actions %}
+  {% if not is_new %}<a class="btn btn-ghost hide-xs" href="{{ url_for('public.product_detail', slug=product.slug) }}" target="_blank" rel="noopener">Visualizar</a>{% endif %}
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="form product-form" id="product-form" data-product-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="panel">
+    <h2>Informações</h2>
+    <label class="field"><span>Título do modelo *</span>
+      <input name="title" required maxlength="160" value="{{ val('title', product.title or '') }}" placeholder="Ex.: Box Frontal de Correr Preto Fosco"></label>
+
+    <label class="field"><span>Categoria *</span>
+      {% set current_cat = (val('category_id', product.category_id or '')|string) %}
+      <select name="category_id" required>
+        <option value="">Selecione…</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if current_cat == c.id|string %}selected{% endif %}>{{ '— ' if c.parent_id }}{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <small><a href="{{ url_for('admin.categories') }}">Gerenciar categorias</a></small>
+    </label>
+
+    <label class="field"><span>Descrição técnica</span>
+      <textarea name="description" rows="5" placeholder="Detalhes do modelo, indicação de uso, medidas mínimas/máximas…">{{ val('description', product.description or '') }}</textarea></label>
+
+    <div class="grid-2">
+      <label class="field"><span>Espessura do vidro</span>
+        <input name="glass_thickness" maxlength="60" list="thickness-list" value="{{ val('glass_thickness', product.glass_thickness or '') }}" placeholder="Ex.: 8 mm">
+        <datalist id="thickness-list"><option>3 mm</option><option>4 mm</option><option>6 mm</option><option>8 mm</option><option>10 mm</option><option>12 mm</option></datalist>
+      </label>
+      <label class="field"><span>Kit / ferragens</span>
+        <input name="hardware" maxlength="255" value="{{ val('hardware', product.hardware or '') }}" placeholder="Ex.: Kit roldanas aparentes, trilho superior"></label>
+    </div>
+
+    <label class="field"><span>Cores de vidro disponíveis <small>(separe por vírgula)</small></span>
+      <input name="glass_colors" maxlength="255" value="{{ val('glass_colors', product.glass_colors or '') }}" data-chip-input="glass" placeholder="Incolor, Fumê, Verde">
+      <div class="suggest" data-suggest="glass">
+        {% for s in ['Incolor', 'Fumê', 'Verde', 'Bronze', 'Jateado', 'Espelho', 'Refletivo', 'Acrílico leitoso'] %}<button type="button" data-add="{{ s }}">+ {{ s }}</button>{% endfor %}
+      </div>
+    </label>
+    <label class="field"><span>Acabamentos do alumínio <small>(separe por vírgula)</small></span>
+      <input name="finishes" maxlength="255" value="{{ val('finishes', product.finishes or '') }}" data-chip-input="finish" placeholder="Preto fosco, Branco, Natural fosco">
+      <div class="suggest" data-suggest="finish">
+        {% for s in ['Preto fosco', 'Branco', 'Natural fosco', 'Bronze', 'Dourado', 'Inox escovado'] %}<button type="button" data-add="{{ s }}">+ {{ s }}</button>{% endfor %}
+      </div>
+    </label>
+  </section>
+
+  <section class="panel">
+    <h2>Fotos</h2>
+    <p class="hint">A primeira foto é a capa do catálogo. Inclua o produto instalado e detalhes de ferragens/perfis. JPG, PNG ou WebP — as imagens são otimizadas automaticamente.</p>
+
+    {% if product.images %}
+    <input type="hidden" name="image_order" value="{{ product.images|map(attribute='id')|join(',') }}" data-image-order>
+    <ul class="image-list" data-image-list>
+      {% for img in product.images %}
+      <li class="image-item" data-image-id="{{ img.id }}">
+        <img src="{{ img.thumb | product_img }}" alt="">
+        <span class="cover-tag">Capa</span>
+        <input type="text" name="caption_{{ img.id }}" value="{{ img.caption or '' }}" maxlength="160" placeholder="Legenda (ex.: Detalhe da roldana)" aria-label="Legenda da foto {{ loop.index }}">
+        <div class="image-tools">
+          <button type="button" class="icon-btn" data-move="-1" aria-label="Mover para cima">↑</button>
+          <button type="button" class="icon-btn" data-move="1" aria-label="Mover para baixo">↓</button>
+          <label class="remove-toggle"><input type="checkbox" name="remove_{{ img.id }}" value="1"> Remover</label>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <label class="dropzone" data-dropzone>
+      <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple data-file-input>
+      <strong>Toque para escolher fotos</strong>
+      <span>ou arraste os arquivos para cá</span>
+    </label>
+    <div class="previews" data-previews></div>
+  </section>
+
+  <section class="panel">
+    <h2>Publicação</h2>
+    {% set status_val = val('status', 'ativo' if product.is_active else 'oculto') %}
+    <div class="segmented" role="radiogroup" aria-label="Status">
+      <label><input type="radio" name="status" value="ativo" {% if status_val == 'ativo' %}checked{% endif %}><span>Ativo <small>visível no catálogo</small></span></label>
+      <label><input type="radio" name="status" value="oculto" {% if status_val == 'oculto' %}checked{% endif %}><span>Oculto <small>somente no painel</small></span></label>
+    </div>
+    <label class="check"><input type="checkbox" name="is_featured" value="1" {% if (form and form.get('is_featured')) or (not form and product.is_featured) %}checked{% endif %}> Destacar no catálogo (aparece primeiro na categoria)</label>
+  </section>
+
+  <div class="form-actions sticky-actions">
+    <a class="btn btn-ghost" href="{{ url_for('admin.dashboard') }}">Cancelar</a>
+    <button class="btn btn-ghost hide-xs" type="submit" name="next" value="continue">Salvar e continuar editando</button>
+    <button class="btn btn-primary" type="submit">{{ 'Cadastrar produto' if is_new else 'Salvar alterações' }}</button>
+  </div>
+</form>
+{% endblock %}

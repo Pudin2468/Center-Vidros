@@ -1,0 +1,90 @@
+{# Usado pela página do produto e pelo modal do catálogo (?partial=1) #}
+<article class="detail" data-detail>
+  {% if modal %}
+  <button type="button" class="modal-close" data-modal-close aria-label="Fechar">&times;</button>
+  {% endif %}
+
+  <div class="gallery" data-gallery>
+    <div class="gallery-stage" data-stage tabindex="0" aria-label="Fotos do produto">
+      {% for img in product.images %}
+      <figure class="gallery-slide" data-slide>
+        <img src="{{ img.filename | product_img }}" alt="{{ product.title }}{% if img.caption %} — {{ img.caption }}{% endif %}"
+             {% if not loop.first %}loading="lazy"{% endif %} decoding="async">
+        {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+      </figure>
+      {% else %}
+      <figure class="gallery-slide gallery-empty"><div class="card-placeholder">Sem fotos</div></figure>
+      {% endfor %}
+    </div>
+    {% if product.images|length > 1 %}
+    <button type="button" class="gallery-nav prev" data-prev aria-label="Foto anterior">&#8249;</button>
+    <button type="button" class="gallery-nav next" data-next aria-label="Próxima foto">&#8250;</button>
+    <span class="gallery-counter" data-counter>1 / {{ product.images|length }}</span>
+    <div class="gallery-thumbs" role="tablist" aria-label="Miniaturas">
+      {% for img in product.images %}
+      <button type="button" class="thumb{% if loop.first %} active{% endif %}" data-thumb="{{ loop.index0 }}" aria-label="Ver foto {{ loop.index }}">
+        <img src="{{ img.thumb | product_img }}" alt="" loading="lazy">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-info">
+    <a class="detail-cat" href="{{ url_for('public.catalog', categoria=product.category.slug) }}">{{ product.category.full_name }}</a>
+    <h1 class="detail-title" id="detail-title">{{ product.title }}</h1>
+    {% if is_preview %}<p class="alert alert-warn">Pré-visualização: este produto está <strong>oculto</strong> e não aparece no catálogo.</p>{% endif %}
+
+    {% if product.description %}
+    <div class="detail-desc">{% for para in product.description.split('\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {% if product.glass_thickness or product.hardware %}
+    <dl class="specs">
+      {% if product.glass_thickness %}<div><dt>Espessura do vidro</dt><dd>{{ product.glass_thickness }}</dd></div>{% endif %}
+      {% if product.hardware %}<div><dt>Kit / ferragens</dt><dd>{{ product.hardware }}</dd></div>{% endif %}
+    </dl>
+    {% endif %}
+
+    <form class="quote" data-quote onsubmit="return false">
+      {% if product.glass_color_list %}
+      <fieldset class="options">
+        <legend>Cor do vidro</legend>
+        <div class="chips">
+          {% for c in product.glass_color_list %}
+          <label class="chip"><input type="radio" name="glass" value="{{ c }}" data-option="Cor do vidro"><span>{{ c }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+      {% if product.finish_list %}
+      <fieldset class="options">
+        <legend>Acabamento do alumínio</legend>
+        <div class="chips">
+          {% for c in product.finish_list %}
+          <label class="chip"><input type="radio" name="finish" value="{{ c }}" data-option="Acabamento"><span>{{ c }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+      <label class="field">
+        <span>Medidas aproximadas <small>(opcional)</small></span>
+        <input type="text" name="measures" placeholder="Ex.: 1,20 m x 1,90 m" maxlength="60" data-measures inputmode="text" autocomplete="off">
+      </label>
+
+      <a class="btn btn-wa btn-block btn-lg" href="{{ wa_href }}" target="_blank" rel="noopener"
+         data-wa
+         data-number="{{ whatsapp_link(settings.whatsapp, '').split('?')[0] }}"
+         data-greeting="{{ settings.whatsapp_greeting }}"
+         data-title="{{ product.title }}"
+         data-category="{{ product.category.full_name }}"
+         data-url="{{ product_url }}">
+        {% include "partials/_icon_whatsapp.html" %}
+        <span>Solicitar Orçamento via WhatsApp</span>
+      </a>
+      <button type="button" class="btn btn-ghost btn-block" data-share data-url="{{ product_url }}" data-title="{{ product.title }}">
+        Compartilhar este modelo
+      </button>
+    </form>
+  </div>
+</article>

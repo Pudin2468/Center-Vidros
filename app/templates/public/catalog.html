@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block body_class %}has-fab{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Catálogo de produtos</h1>
+    <p class="hero-sub">Box, janelas, portas e armários em vidro temperado, alumínio e acrílico. Escolha um modelo e peça seu orçamento pelo WhatsApp.</p>
+    <form class="search" action="{{ url_for('public.catalog') }}" method="get" role="search" data-search-form>
+      <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M10 4a6 6 0 1 0 3.87 10.59l4.27 4.27 1.41-1.41-4.27-4.27A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="Buscar: box, fumê, preto fosco…" aria-label="Buscar produtos" autocomplete="off" enterkeyhint="search" data-search>
+      {% if selected %}<input type="hidden" name="categoria" value="{{ selected.slug }}" data-search-cat>{% endif %}
+      <button type="button" class="search-clear" data-search-clear aria-label="Limpar busca" {% if not query %}hidden{% endif %}>&times;</button>
+    </form>
+  </div>
+</section>
+
+<nav class="cat-nav" aria-label="Categorias" data-cat-nav>
+  <div class="container">
+    <ul class="tabs" data-tabs>
+      <li><a class="tab{% if not selected %} active{% endif %}" href="{{ url_for('public.catalog', q=query or None) }}" data-tab="" {% if not selected %}aria-current="true"{% endif %}>Todos</a></li>
+      {% for cat in categories if counts.get(cat.id) or (active_top and active_top.id == cat.id) %}
+      <li><a class="tab{% if active_top and active_top.id == cat.id %} active{% endif %}"
+             href="{{ url_for('public.catalog', categoria=cat.slug, q=query or None) }}"
+             data-tab="{{ cat.id }}" data-slug="{{ cat.slug }}"
+             {% if active_top and active_top.id == cat.id %}aria-current="true"{% endif %}>
+          {{ cat.name }} <span class="tab-count">{{ counts.get(cat.id, 0) }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% for cat in categories if cat.children %}
+    <ul class="subtabs" data-subtabs="{{ cat.id }}" {% if not (active_top and active_top.id == cat.id) %}hidden{% endif %}>
+      <li><a class="subtab{% if selected and selected.id == cat.id %} active{% endif %}" href="{{ url_for('public.catalog', categoria=cat.slug, q=query or None) }}" data-tab="{{ cat.id }}" data-slug="{{ cat.slug }}">Todos</a></li>
+      {% for sub in cat.children %}
+      <li><a class="subtab{% if selected and selected.id == sub.id %} active{% endif %}" href="{{ url_for('public.catalog', categoria=sub.slug, q=query or None) }}" data-tab="{{ sub.id }}" data-slug="{{ sub.slug }}" data-sub>{{ sub.name }} <span class="tab-count">{{ counts.get(sub.id, 0) }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</nav>
+
+<section class="container catalog">
+  <p class="result-info" aria-live="polite" data-result-info>
+    <span data-count>{{ visible_count }}</span> <span data-count-label>{{ 'modelo' if visible_count == 1 else 'modelos' }}</span>
+  </p>
+
+  <div class="grid" data-grid>
+    {% for card in cards %}{% include "partials/_product_card.html" %}{% endfor %}
+  </div>
+
+  <div class="empty" data-empty {% if visible_count %}hidden{% endif %}>
+    <p><strong>Nenhum produto encontrado.</strong></p>
+    <p>Tente outra palavra ou fale com a gente: fazemos projetos sob medida.</p>
+    <a class="btn btn-ghost" href="{{ url_for('public.catalog') }}" data-reset>Ver todos os produtos</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block after %}
+<dialog class="modal" data-modal aria-labelledby="detail-title">
+  <div class="modal-body" data-modal-body></div>
+</dialog>
+<a class="fab-wa" href="{{ whatsapp_link(settings.whatsapp, settings.whatsapp_greeting) }}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+  {% include "partials/_icon_whatsapp.html" %}
+</a>
+{% endblock %}

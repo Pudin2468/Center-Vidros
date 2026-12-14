@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Dados locais (banco, chave secreta)
+instance/
+
+# Uploads do administrador (mantém apenas as pastas)
+app/static/uploads/produtos/*
+app/static/uploads/logo/*
+!app/static/uploads/produtos/.gitkeep
+!app/static/uploads/logo/.gitkeep
+
+# Ambiente
+.env

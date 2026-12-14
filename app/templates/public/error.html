@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ settings.company_name }}{% endblock %}
+{% block content %}
+<div class="container error-page">
+  <p class="error-code">{{ code }}</p>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('public.catalog') }}">Voltar ao catálogo</a>
+</div>
+{% endblock %}

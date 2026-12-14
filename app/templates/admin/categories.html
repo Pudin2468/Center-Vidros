@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}Categorias{% endblock %}
+{% block heading %}<h1>Categorias</h1>{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Nova categoria</h2>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="name" required maxlength="120" placeholder="Nome (ex.: Guarda-corpo)" aria-label="Nome da nova categoria">
+    <select name="parent_id" aria-label="Categoria principal">
+      <option value="">Categoria principal</option>
+      {% for t in tops %}<option value="{{ t.id }}">Subcategoria de: {{ t.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Adicionar</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Ordem e nomes</h2>
+  <p class="hint">A ordem abaixo é a mesma das abas do catálogo. Arraste pela alça <span aria-hidden="true">⋮⋮</span> ou use as setas. Subcategorias aparecem como sub-abas.</p>
+  <ul class="cat-list" data-sortable data-sort-url="{{ url_for('admin.category_reorder') }}">
+    {% for t in tops %}
+      {% set cat = t %}{% set siblings_len = tops|length %}{% set idx = loop.index0 %}
+      {% include "admin/_category_row.html" %}
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

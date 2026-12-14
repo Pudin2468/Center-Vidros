@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1c1f22">
+  <title>{% block title %}Painel{% endblock %} — {{ settings.company_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+{% set nav = [
+  ('admin.dashboard', 'Produtos', 'M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z'),
+  ('admin.categories', 'Categorias', 'M4 6h16M4 12h16M4 18h10'),
+  ('admin.settings_page', 'Configurações', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8 4-2 1 .5 2.2-2 2-2.2-.5-1 2h-2.6l-1-2-2.2.5-2-2L5.9 13 4 12l.1-2.6 2-1-.6-2.1 2-2 2.1.5 1-2h2.8l1 2 2.1-.5 2 2-.6 2.1 2 1Z'),
+] %}
+  <aside class="sidebar">
+    <a class="side-brand" href="{{ url_for('admin.dashboard') }}">
+      <span class="brand-mark">{{ settings.company_name[:1] }}</span>
+      <span><strong>{{ settings.company_name }}</strong><small>Painel administrativo</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Menu do painel">
+      {% for endpoint, label, icon in nav %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint and (request.endpoint == endpoint or (endpoint == 'admin.dashboard' and request.endpoint.startswith('admin.product'))) }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="{{ icon }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>{{ label }}</span>
+      </a>
+      {% endfor %}
+      <a href="{{ url_for('public.catalog') }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Ver catálogo</span>
+      </a>
+    </nav>
+    <form method="post" action="{{ url_for('admin.logout') }}" class="side-logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span class="muted">{{ session.admin_name }}</span>
+      <button class="link-btn" type="submit">Sair</button>
+    </form>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">{% block heading %}{% endblock %}</div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flashes" role="status">
+        {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    <div class="content">{% block content %}{% endblock %}</div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Menu do painel">
+    {% for endpoint, label, icon in nav %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint and (request.endpoint == endpoint or (endpoint == 'admin.dashboard' and request.endpoint.startswith('admin.product'))) }}">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="{{ icon }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>{{ label }}</span>
+    </a>
+    {% endfor %}
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Sair</span></button>
+    </form>
+  </nav>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</body>
+</html>
